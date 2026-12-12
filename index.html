@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Struk Pembayaran Listrik PLN - Lembar Siap Print & Rekap Excel</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Monospace Khas Printer Dot-Matrix / Bank Slip -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* =====================================================================
+           TIPOGRAFI & PRESISI STRUK DOT-MATRIX / BANK SLIP (IDENTIK DENGAN FOTO)
+           ===================================================================== */
+        .dotmatrix-font {
+            font-family: 'Courier Prime', 'Courier New', Courier, monospace;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 0.015em;
+            color: #0f172a;
+        }
+
+        /* Lembar Kertas A4/F4 di Layar */
+        .a4-sheet-preview {
+            width: 210mm;
+            min-height: 297mm;
+            background: #ffffff;
+            padding: 6mm 8mm;
+            box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.18), 0 4px 12px -2px rgba(15, 23, 42, 0.08);
+            border: 1px solid #cbd5e1;
+            margin: 0 auto 18px auto;
+            position: relative;
+        }
+
+        .sheet-page-badge {
+            position: absolute;
+            top: -11px;
+            right: 14px;
+            background: #0f172a;
+            color: #f8fafc;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 9999px;
+            letter-spacing: 0.05em;
+        }
+
+        .slip-block {
+            position: relative;
+            background: #ffffff;
+            transition: background-color 0.15s ease;
+        }
+
+        .slip-block:hover {
+            background-color: #f8fafc;
+        }
+
+        .slip-block:hover .slip-quick-toolbar {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Toolbar aksi cepat per struk (otomatis hilang saat print) */
+        .slip-quick-toolbar {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            display: flex;
+            gap: 4px;
+            opacity: 0.85;
+            transition: opacity 0.15s ease;
+            z-index: 10;
+        }
+
+        /* Garis Potong Putus-Putus Antar Struk */
+        .cut-line-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            margin: 2.2mm 0;
+            color: #64748b;
+            font-family: 'Courier Prime', monospace;
+            font-size: 8.5pt;
+            letter-spacing: 0.15em;
+            user-select: none;
+        }
+        .cut-line-divider::before,
+        .cut-line-divider::after {
+            content: "";
+            flex: 1;
+            border-bottom: 1px dashed #64748b;
+            margin: 0 8px;
+        }
+
+        /* =====================================================================
+           ATURAN CETAK (@media print) — BERSIH, TAJAM HITAM DI ATAS PUTIH
+           4 STRUK UTUH PER LEMBAR A4 / F4 TANPA TERPOTONG
+           ===================================================================== */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 8mm;
+            }
+
+            body.paper-f4 @page {
+                size: 215mm 330mm;
+                margin: 8mm;
+            }
+
+            html, body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+            }
+
+            /* Sembunyikan seluruh UI web */
+            .no-print,
+            .slip-quick-toolbar,
+            .sheet-page-badge {
+                display: none !important;
+            }
+
+            #print-workspace {
+                padding: 0 !important;
+                margin: 0 !important;
+                background: #ffffff !important;
+                width: 100% !important;
+                display: block !important;
+            }
+
+            .a4-sheet-preview {
+                width: 100% !important;
+                min-height: auto !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                page-break-after: always !important;
+                break-after: page !important;
+            }
+
+            .a4-sheet-preview:last-child {
+                page-break-after: auto !important;
+                break-after: auto !important;
+            }
+
+            .slip-block {
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+                background: #ffffff !important;
+            }
+
+            .slip-content-box {
+                padding: 1mm 0 !important;
+                font-size: 9.1pt !important;
+                line-height: 1.18 !important;
+                color: #000000 !important;
+            }
+
+            .slip-content-box * {
+                color: #000000 !important;
+            }
+
+            .slip-header-title {
+                font-size: 10.6pt !important;
+                margin-bottom: 1mm !important;
+            }
+
+            .cut-line-divider {
+                margin: 1.8mm 0 !important;
+                font-size: 7.5pt !important;
+                color: #334155 !important;
+            }
+
+            .cut-line-divider::before,
+            .cut-line-divider::after {
+                border-bottom: 1px dashed #334155 !important;
+            }
+
+            /* Mode F4 lebih lega */
+            body.paper-f4 .slip-content-box {
+                padding: 2.2mm 0 !important;
+                font-size: 9.6pt !important;
+                line-height: 1.24 !important;
+            }
+            body.paper-f4 .cut-line-divider {
+                margin: 2.6mm 0 !important;
+            }
+
+            /* Mode 3 Struk per lembar */
+            body.paper-3 .slip-content-box {
+                padding: 3.5mm 0 !important;
+                font-size: 10pt !important;
+                line-height: 1.28 !important;
+            }
+            body.paper-3 .cut-line-divider {
+                margin: 3.5mm 0 !important;
+            }
+
+            /* Mode Continuous Form (1 Struk per Slip) */
+            body.paper-continuous .slip-block {
+                page-break-after: always !important;
+                break-after: page !important;
+            }
+            body.paper-continuous .slip-block:last-child {
+                page-break-after: auto !important;
+                break-after: auto !important;
+            }
+            body.paper-continuous .cut-line-divider {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-200 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- NOTIFIKASI TOAST -->
+    <div id="toast-container" class="no-print fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- =========================================================================
+         HEADER UTAMA APLIKASI (OTOMATIS HILANG SAAT PRINT)
+         ========================================================================= -->
+    <header class="no-print bg-slate-900 text-white shadow-lg sticky top-0 z-30 border-b border-slate-800">
+        <div class="max-w-[1440px] mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Judul Aplikasi -->
+            <div class="flex items-center gap-3">
+                <div class="bg-amber-400 text-slate-950 p-2 rounded-xl shadow">
+                    <i data-lucide="zap" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-extrabold text-sm sm:text-base tracking-tight">LOKET STRUK PLN SIAP PRINT</h1>
+                        <span class="hidden md:inline-block text-[10px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+                            4 Struk / Lembar A4
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-400">Format Resmi Bank / PPOB Dot-Matrix • Langsung Cetak & Rekap Excel</p>
+                </div>
+            </div>
+
+            <!-- Tombol Aksi Utama -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="toggleFocusSheetMode()" id="btn-focus-sheet" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer">
+                    <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+                    <span id="text-focus-sheet">Layar Penuh Lembar Print</span>
+                </button>
+
+                <button type="button" onclick="toggleBulkImportModal()" class="flex items-center gap-1.5 bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold px-3 py-2 rounded-xl shadow-sm transition cursor-pointer">
+                    <i data-lucide="clipboard-paste" class="w-3.5 h-3.5"></i>
+                    <span>Import dari Excel</span>
+                </button>
+
+                <button type="button" onclick="openRecapModal()" class="flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition cursor-pointer">
+                    <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+                    <span>Rekap Excel (<span id="recap-badge-count">0</span>)</span>
+                </button>
+
+                <button type="button" onclick="downloadOfflineHTML()" class="flex items-center gap-1.5 bg-slate-700 hover:bg-slate-600 text-white text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer" title="Unduh file aplikasi HTML agar bisa digunakan offline tanpa internet">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Simpan (.HTML)</span>
+                </button>
+
+                <button type="button" onclick="window.print()" class="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg shadow-emerald-950/30 transition cursor-pointer">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    <span id="top-print-btn-label">PRINT SEMUA STRUK (1 HALAMAN A4)</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- =========================================================================
+         AREA KERJA UTAMA: PANEL FORM KIRI (RINGKAS) & LEMBAR KERTAS SIAP PRINT KANAN
+         ========================================================================= -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-3 sm:px-6 py-4 grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+
+        <!-- KOLOM KIRI (4 Kolom): FORM INPUT / EDIT PELANGGAN & IDENTITAS LOKET -->
+        <aside id="left-control-panel" class="no-print xl:col-span-4 space-y-4">
+
+            <!-- KARTU 1: INPUT / EDIT DATA STRUK -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-300/80 p-4 space-y-3.5">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                    <div class="flex items-center gap-2">
+                        <span id="form-mode-dot" class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>
+                        <h2 id="form-card-title" class="font-bold text-sm text-slate-800">Tambah Struk Baru ke Lembar</h2>
+                    </div>
+                    <button type="button" onclick="resetFormToNew()" class="text-[11px] font-semibold text-slate-500 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg transition cursor-pointer">
+                        Reset Form
+                    </button>
+                </div>
+
+                <!-- Switch Layanan Pascabayar / Token Prabayar -->
+                <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+                    <button type="button" id="tab-pascabayar" onclick="setServiceMode('pascabayar')" class="py-2 px-2.5 rounded-lg text-xs font-bold bg-white text-sky-700 shadow-xs transition cursor-pointer">
+                        Tagihan (Pascabayar)
+                    </button>
+                    <button type="button" id="tab-prabayar" onclick="setServiceMode('prabayar')" class="py-2 px-2.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer">
+                        Token (Prabayar)
+                    </button>
+                </div>
+
+                <!-- Baris Data Pelanggan -->
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">IDPEL (ID Pelanggan)</label>
+                        <input type="text" id="inp-idpel" placeholder="513070795342" class="w-full px-3 py-2 text-xs font-mono border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">TARIF / DAYA</label>
+                        <input type="text" id="inp-tarif" list="tarif-presets" placeholder="R1M/900 VA" class="w-full px-3 py-2 text-xs uppercase font-mono border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 outline-none">
+                        <datalist id="tarif-presets">
+                            <option value="R1/450 VA">
+                            <option value="R1/900 VA">
+                            <option value="R1M/900 VA">
+                            <option value="R1/1300 VA">
+                            <option value="R1/2200 VA">
+                            <option value="R2/3500 VA">
+                            <option value="B1/1300 VA">
+                        </datalist>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">NAMA PELANGGAN</label>
+                    <input type="text" id="inp-nama" placeholder="H.SAIFULLOH" class="w-full px-3 py-2 text-xs uppercase font-bold border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 outline-none">
+                </div>
+
+                <!-- Field Pascabayar -->
+                <div id="group-pascabayar" class="grid grid-cols-3 gap-2 bg-sky-50/70 p-3 rounded-xl border border-sky-100">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-700 mb-1">BL/TH</label>
+                        <input type="text" id="inp-blth" placeholder="SEP26" class="w-full px-2.5 py-1.5 text-xs uppercase font-mono border border-slate-300 bg-white rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-[10px] font-bold text-slate-700 mb-1">STAND METER</label>
+                        <input type="text" id="inp-stand" placeholder="00019063-00019156" class="w-full px-2.5 py-1.5 text-xs font-mono border border-slate-300 bg-white rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                    <div class="col-span-3 mt-1">
+                        <label class="block text-[10px] font-bold text-slate-700 mb-1">RP TAG PLN (Nominal Tagihan)</label>
+                        <input type="number" id="inp-tagihan" oninput="updateFormSummary()" placeholder="138310" min="0" class="w-full px-3 py-2 text-xs font-mono font-bold border border-slate-300 bg-white rounded-lg focus:ring-2 focus:ring-sky-500 outline-none">
+                    </div>
+                </div>
+
+                <!-- Field Prabayar (Token) -->
+                <div id="group-prabayar" class="hidden space-y-2.5 bg-amber-50/70 p-3 rounded-xl border border-amber-200/80">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold text-amber-900">Preset Cepat:</span>
+                        <div class="flex gap-1">
+                            <button type="button" onclick="applyTokenPreset(20000)" class="text-[10px] font-bold px-2 py-0.5 bg-white border border-amber-300 hover:bg-amber-100 rounded cursor-pointer">20rb</button>
+                            <button type="button" onclick="applyTokenPreset(50000)" class="text-[10px] font-bold px-2 py-0.5 bg-white border border-amber-300 hover:bg-amber-100 rounded cursor-pointer">50rb</button>
+                            <button type="button" onclick="applyTokenPreset(100000)" class="text-[10px] font-bold px-2 py-0.5 bg-white border border-amber-300 hover:bg-amber-100 rounded cursor-pointer">100rb</button>
+                            <button type="button" onclick="applyTokenPreset(200000)" class="text-[10px] font-bold px-2 py-0.5 bg-white border border-amber-300 hover:bg-amber-100 rounded cursor-pointer">200rb</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-700 mb-1">NO METER</label>
+                            <input type="text" id="inp-nometer" placeholder="14123456789" class="w-full px-2.5 py-1.5 text-xs font-mono border border-slate-300 bg-white rounded-lg outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-700 mb-1">JML KWH</label>
+                            <input type="text" id="inp-kwh" placeholder="72,1" class="w-full px-2.5 py-1.5 text-xs font-mono border border-slate-300 bg-white rounded-lg outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-700 mb-1">RP STROOM (Rp)</label>
+                            <input type="number" id="inp-stroom" oninput="updateFormSummary()" placeholder="97500" class="w-full px-2.5 py-1.5 text-xs font-mono font-bold border border-slate-300 bg-white rounded-lg outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-700 mb-1">PPJ (Rp)</label>
+                            <input type="number" id="inp-ppj" oninput="updateFormSummary()" placeholder="2500" class="w-full px-2.5 py-1.5 text-xs font-mono border border-slate-300 bg-white rounded-lg outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-[10px] font-bold text-slate-700">KODE TOKEN (20 DIGIT)</label>
+                            <button type="button" onclick="generateRandomToken()" class="text-[10px] font-bold text-sky-700 hover:underline cursor-pointer">Acak Token</button>
+                        </div>
+                        <input type="text" id="inp-token" oninput="formatTokenInput(this)" placeholder="1234-5678-9012-3456-7890" maxlength="24" class="w-full px-2.5 py-1.5 text-xs font-mono font-bold tracking-wider border border-amber-300 bg-white rounded-lg outline-none">
+                    </div>
+                </div>
+
+                <!-- Admin Bank & Kode Ref -->
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-700 mb-1">ADMIN BANK</label>
+                        <input type="number" id="inp-admin" oninput="saveDefaultAdmin(); updateFormSummary();" value="4500" min="0" class="w-full px-2.5 py-2 text-xs font-mono font-bold border border-slate-300 rounded-xl outline-none">
+                    </div>
+                    <div class="col-span-2">
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-[10px] font-bold text-slate-700">NO REF</label>
+                            <button type="button" onclick="refreshRefAndDateCode()" class="text-[10px] font-bold text-sky-600 hover:underline cursor-pointer">Acak Kode</button>
+                        </div>
+                        <input type="text" id="inp-ref" class="w-full px-2.5 py-2 text-[11px] font-mono border border-slate-300 rounded-xl outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-[10px] font-bold text-slate-700">TANGGAL / KODE</label>
+                        <button type="button" onclick="setCurrentTimestampCode()" class="text-[10px] font-bold text-sky-600 hover:underline cursor-pointer">Waktu Sekarang</button>
+                    </div>
+                    <input type="text" id="inp-datecode" class="w-full px-2.5 py-1.5 text-[11px] font-mono border border-slate-300 rounded-xl outline-none">
+                </div>
+
+                <!-- Ringkasan Nominal & Tombol Simpan ke Lembar -->
+                <div class="bg-slate-900 text-white rounded-xl p-3 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] text-slate-400">Total Bayar:</span>
+                        <span id="form-total-display" class="text-base font-extrabold font-mono text-amber-400">RP 142.810</span>
+                    </div>
+                    <div id="form-terbilang-display" class="text-[10px] text-slate-300 italic leading-snug">
+                        SERATUS EMPAT PULUH DUA RIBU DELAPAN RATUS SEPULUH RUPIAH
+                    </div>
+                    <div class="flex gap-2 pt-1">
+                        <button type="button" id="btn-cancel-edit" onclick="resetFormToNew()" class="hidden px-3 py-2.5 bg-slate-700 hover:bg-slate-600 text-xs font-semibold rounded-xl cursor-pointer">
+                            Batal
+                        </button>
+                        <button type="button" id="btn-submit-slip" onclick="submitSlipForm()" class="flex-1 bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs py-2.5 px-3 rounded-xl shadow transition flex items-center justify-center gap-1.5 cursor-pointer">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span id="btn-submit-slip-text">+ Masukkan ke Lembar Print</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- KARTU 2: PENGATURAN IDENTITAS LOKET & TATA LETAK KERTAS -->
+            <section class="bg-white rounded-2xl shadow-sm border border-slate-300/80 p-4 space-y-3">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                    <h3 class="font-bold text-xs uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                        <i data-lucide="settings-2" class="w-3.5 h-3.5 text-sky-600"></i>
+                        <span>Identitas Loket & Kertas</span>
+                    </h3>
+                    <button type="button" onclick="resetDefaultConfig()" class="text-[10px] font-semibold text-rose-600 hover:underline cursor-pointer">Default Foto</button>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Ukuran Kertas & Jumlah Struk / Lembar:</label>
+                    <select id="cfg-layout" onchange="saveLoketConfig()" class="w-full px-2.5 py-2 text-xs font-semibold border border-slate-300 bg-slate-50 rounded-xl outline-none">
+                        <option value="a4-4">Kertas A4 — 4 Struk per Lembar (Rekomendasi)</option>
+                        <option value="f4-4">Kertas F4 / Folio — 4 Struk per Lembar (Lega)</option>
+                        <option value="a4-3">Kertas A4 / F4 — 3 Struk per Lembar (Besar)</option>
+                        <option value="continuous">Continuous Form / Dot-Matrix (1 Struk / Slip)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-600 mb-1">Header Kiri Atas (Nama Bank / Mitra)</label>
+                    <input type="text" id="cfg-bank" oninput="saveLoketConfig()" class="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-xl outline-none">
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-[10px] font-bold text-slate-600 mb-1">Mitra / Switch</label>
+                        <input type="text" id="cfg-switcher" oninput="saveLoketConfig()" class="w-full px-2.5 py-1.5 text-xs uppercase border border-slate-300 rounded-xl outline-none">
+                    </div>
+                    <div class="col-span-2">
+                        <label class="block text-[10px] font-bold text-slate-600 mb-1">DICETAK DI (Nama & Kode Loket)</label>
+                        <input type="text" id="cfg-printed-at" oninput="saveLoketConfig()" class="w-full px-2.5 py-1.5 text-xs font-mono uppercase border border-slate-300 rounded-xl outline-none">
+                    </div>
+                </div>
+            </section>
+        </aside>
+
+        <!-- KOLOM KANAN (8 Kolom / 12 Kolom saat layar penuh): LEMBAR KERTAS A4 SIAP PRINT -->
+        <section id="right-sheet-column" class="xl:col-span-8 flex flex-col items-center">
+
+            <!-- Toolbar Atas Lembar Kertas (Hilang saat Print) -->
+            <div class="no-print w-full max-w-[210mm] bg-white border border-slate-300 rounded-2xl px-4 py-2.5 mb-3 shadow-xs flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 text-xs">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    <span id="sheet-status-label" class="font-bold text-slate-800">Siap Print: 4 Struk dalam 1 Lembar Kertas A4</span>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" onclick="restoreDefault4Slips()" class="text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg transition cursor-pointer">
+                        Isi 4 Contoh Struk
+                    </button>
+                    <button type="button" onclick="clearAllSlips()" class="text-[11px] font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 px-2.5 py-1.5 rounded-lg transition cursor-pointer">
+                        Kosongkan Lembar
+                    </button>
+                    <button type="button" onclick="window.print()" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow-xs transition cursor-pointer">
+                        <i data-lucide="printer" class="w-3.5 h-3.5"></i>
+                        <span>Print Sekarang</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- WADAH LEMBAR KERTAS A4 YANG AKAN DICETAK -->
+            <div id="print-workspace" class="w-full overflow-x-auto pb-8">
+                <!-- Lembar halaman dan struk di-render oleh JavaScript -->
+            </div>
+        </section>
+    </main>
+
+    <!-- =========================================================================
+         MODAL IMPORT COPY-PASTE DARI EXCEL
+         ========================================================================= -->
+    <div id="bulk-import-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden flex flex-col">
+            <div class="px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="clipboard-paste" class="w-5 h-5 text-sky-600"></i>
+                    <h3 class="font-bold text-slate-800 text-sm">Import Langsung Copy-Paste dari Excel</h3>
+                </div>
+                <button type="button" onclick="toggleBulkImportModal()" class="p-1 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-3">
+                <p class="text-xs text-slate-600 leading-relaxed">
+                    Salin (Copy) baris data pelanggan dari Microsoft Excel dan tempelkan (Paste) ke kotak di bawah sesuai urutan kolom:<br>
+                    <code class="text-[11px] font-mono bg-sky-50 text-sky-900 px-2 py-1 rounded block mt-1 border border-sky-100">
+                        IDPEL &nbsp;|&nbsp; NAMA PELANGGAN &nbsp;|&nbsp; TARIF/DAYA &nbsp;|&nbsp; BL/TH &nbsp;|&nbsp; STAND METER &nbsp;|&nbsp; RP TAG PLN &nbsp;|&nbsp; ADMIN
+                    </code>
+                </p>
+                <textarea id="bulk-paste-box" rows="7" class="w-full p-3 text-xs font-mono border border-slate-300 rounded-xl focus:ring-2 focus:ring-sky-500 outline-none" placeholder="513070795342	H.SAIFULLOH	R1M/900 VA	SEP26	00019063-00019156	138310	4500
+513070881204	HJ. SITI AMINAH	R1/1300 VA	SEP26	00045110-00045340	328500	4500"></textarea>
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <button type="button" onclick="fillBulkExcelSample()" class="text-xs font-semibold text-sky-700 hover:underline cursor-pointer">
+                        Isi Contoh 4 Baris Excel
+                    </button>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="toggleBulkImportModal()" class="px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl cursor-pointer">Batal</button>
+                        <button type="button" onclick="processBulkExcelPaste()" class="px-4 py-2 text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white rounded-xl shadow cursor-pointer">
+                            + Masukkan ke Lembar Print & Rekap
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================================
+         MODAL REKAP KEUANGAN & EXPORT MICROSOFT EXCEL (.XLS & .CSV)
+         ========================================================================= -->
+    <div id="recap-modal" class="no-print hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="bg-emerald-100 text-emerald-700 p-2 rounded-xl">
+                        <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-slate-800 text-sm sm:text-base">Rekap Laporan Pembayaran Listrik & Export Excel</h3>
+                        <p class="text-xs text-slate-500">Siap diunduh ke Microsoft Excel (.xls / .csv) lengkap dengan Grand Total.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="exportRecapExcelXLS()" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-xs transition cursor-pointer">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>Download Rekap Excel (.xls)</span>
+                    </button>
+                    <button type="button" onclick="exportRecapCSV()" class="flex items-center gap-1.5 bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-3 py-2 rounded-xl transition cursor-pointer">
+                        <span>CSV</span>
+                    </button>
+                    <button type="button" onclick="closeRecapModal()" class="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200 cursor-pointer">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Statistik Keuangan -->
+            <div class="p-4 grid grid-cols-2 sm:grid-cols-4 gap-3 border-b border-slate-100 bg-white">
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3">
+                    <div class="text-[11px] text-slate-500">Total Pelanggan</div>
+                    <div id="stat-recap-count" class="text-lg font-extrabold text-slate-800">0</div>
+                </div>
+                <div class="bg-sky-50 border border-sky-200 rounded-xl p-3">
+                    <div class="text-[11px] text-sky-700">Pokok Tagihan / Stroom PLN</div>
+                    <div id="stat-recap-pln" class="text-base font-extrabold font-mono text-sky-900">Rp 0</div>
+                </div>
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+                    <div class="text-[11px] text-amber-800">Total Laba Admin Bank</div>
+                    <div id="stat-recap-admin" class="text-base font-extrabold font-mono text-amber-900">Rp 0</div>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+                    <div class="text-[11px] text-emerald-700">Grand Total Diterima</div>
+                    <div id="stat-recap-total" class="text-base font-extrabold font-mono text-emerald-900">Rp 0</div>
+                </div>
+            </div>
+
+            <!-- Pencarian & Aksi Rekap -->
+            <div class="px-5 py-2.5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <input type="text" id="recap-search" oninput="renderRecapTable()" placeholder="Cari IDPEL, Nama Pelanggan, atau BL/TH..." class="w-full max-w-xs px-3 py-1.5 text-xs border border-slate-300 bg-white rounded-lg outline-none">
+                <div class="flex gap-2">
+                    <button type="button" onclick="loadRecapIntoSheet()" class="text-xs font-semibold bg-white border border-sky-300 text-sky-700 hover:bg-sky-50 px-3 py-1.5 rounded-lg cursor-pointer">
+                        Tampilkan Semua di Lembar Print
+                    </button>
+                    <button type="button" onclick="clearRecapHistory()" class="text-xs font-semibold bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 px-3 py-1.5 rounded-lg cursor-pointer">
+                        Hapus Riwayat Rekap
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tabel Rekap -->
+            <div id="recap-table-wrap" class="flex-1 overflow-auto p-4"></div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. KONFIGURASI PENYIMPANAN & DATA DEFAULT (4 STRUK SIAP PRINT)
+        // =========================================================================
+        const STORAGE = {
+            CONFIG: 'pln_ready_print_cfg_v1',
+            SLIPS: 'pln_ready_print_slips_v1',
+            RECAP: 'pln_ready_print_recap_v1',
+            ADMIN: 'pln_ready_print_admin_v1'
+        };
+
+        const DEFAULT_CONFIG = {
+            bank: 'PT Bank Tabungan Negara (Persero) Tbk.',
+            switcher: 'MKM',
+            printedAt: 'PPKUD AMPELGADING PINJAMAN, 0923;42531;42591;42595;JL.RAYA AMPELGADING 73',
+            layout: 'a4-4'
+        };
+
+        function createInitial4Slips() {
+            return [
+                {
+                    id: 'slip-1',
+                    mode: 'pascabayar',
+                    idpel: '513070795342',
+                    nama: 'H.SAIFULLOH',
+                    tarif: 'R1M/900 VA',
+                    blth: 'SEP26',
+                    stand: '00019063-00019156',
+                    tagihan: 138310,
+                    nometer: '-',
+                    stroom: 0,
+                    ppj: 0,
+                    kwh: '0',
+                    token: '-',
+                    admin: 4500,
+                    ref: '22002500CLH2H7516AAB54672E9A1CEE',
+                    datecode: '17-SEP-2026 09:46:12 WIB/679133001/679133EKO/3BV3AUOLqqh94612/AL',
+                    totalBayar: 142810,
+                    recordedAt: '17/09/2026 09:46:12'
+                },
+                {
+                    id: 'slip-2',
+                    mode: 'pascabayar',
+                    idpel: '513070881204',
+                    nama: 'HJ. SITI AMINAH',
+                    tarif: 'R1/1300 VA',
+                    blth: 'SEP26',
+                    stand: '00045110-00045340',
+                    tagihan: 328500,
+                    nometer: '-',
+                    stroom: 0,
+                    ppj: 0,
+                    kwh: '0',
+                    token: '-',
+                    admin: 4500,
+                    ref: '22002500DLK9P8120BBC78124F1B3DFF',
+                    datecode: '17-SEP-2026 09:48:05 WIB/679133001/679133EKO/8KM4PLWMrty12045/AL',
+                    totalBayar: 333000,
+                    recordedAt: '17/09/2026 09:48:05'
+                },
+                {
+                    id: 'slip-3',
+                    mode: 'prabayar',
+                    idpel: '513070992311',
+                    nama: 'AHMAD FAUZI',
+                    tarif: 'R1M/900 VA',
+                    blth: '-',
+                    stand: '-',
+                    tagihan: 0,
+                    nometer: '14123456789',
+                    stroom: 97500,
+                    ppj: 2500,
+                    kwh: '72,1',
+                    token: '4829-1039-5721-8492-3014',
+                    admin: 4500,
+                    ref: '22002500MNP4R9012DDE65419A8C7EAA',
+                    datecode: '17-SEP-2026 09:51:20 WIB/679133001/679133EKO/5RT9QWZNjkl88210/AL',
+                    totalBayar: 104500,
+                    recordedAt: '17/09/2026 09:51:20'
+                },
+                {
+                    id: 'slip-4',
+                    mode: 'pascabayar',
+                    idpel: '513070664198',
+                    nama: 'SLAMET RIYADI',
+                    tarif: 'R1/900 VA',
+                    blth: 'SEP26',
+                    stand: '00028410-00028590',
+                    tagihan: 215000,
+                    nometer: '-',
+                    stroom: 0,
+                    ppj: 0,
+                    kwh: '0',
+                    token: '-',
+                    admin: 4500,
+                    ref: '22002500QWE7T3341EEF91204C4D2BCC',
+                    datecode: '17-SEP-2026 09:54:11 WIB/679133001/679133EKO/2ZX7BNMPhgf63901/AL',
+                    totalBayar: 219500,
+                    recordedAt: '17/09/2026 09:54:11'
+                }
+            ];
+        }
+
+        let currentServiceMode = 'pascabayar';
+        let editingSlipId = null;
+        let slipsQueue = [];
+        let recapHistory = [];
+        let isFocusSheetMode = false;
+
+        // =========================================================================
+        // 2. INISIALISASI SAAT HALAMAN DIBUKA
+        // =========================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            loadLoketConfig();
+            loadStateFromStorage();
+            resetFormToNew(true);
+            renderPrintSheets();
+            updateRecapCounter();
+        });
+
+        function loadStateFromStorage() {
+            try {
+                const savedSlips = localStorage.getItem(STORAGE.SLIPS);
+                const savedRecap = localStorage.getItem(STORAGE.RECAP);
+                if (savedSlips) {
+                    const parsed = JSON.parse(savedSlips);
+                    slipsQueue = Array.isArray(parsed) && parsed.length > 0 ? parsed : createInitial4Slips();
+                } else {
+                    slipsQueue = createInitial4Slips();
+                    saveSlipsToStorage();
+                }
+
+                if (savedRecap) {
+                    recapHistory = JSON.parse(savedRecap) || [];
+                } else {
+                    recapHistory = [...slipsQueue];
+                    saveRecapToStorage();
+                }
+            } catch (e) {
+                slipsQueue = createInitial4Slips();
+                recapHistory = [...slipsQueue];
+            }
+        }
+
+        function saveSlipsToStorage() {
+            localStorage.setItem(STORAGE.SLIPS, JSON.stringify(slipsQueue));
+        }
+
+        function saveRecapToStorage() {
+            localStorage.setItem(STORAGE.RECAP, JSON.stringify(recapHistory));
+            updateRecapCounter();
+        }
+
+        function updateRecapCounter() {
+            const el = document.getElementById('recap-badge-count');
+            if (el) el.textContent = recapHistory.length;
+        }
+
+        // =========================================================================
+        // 3. HELPER FORMAT ANGKA & KONVERSI TERBILANG BAHASA INDONESIA
+        // =========================================================================
+        function formatRibuanTitik(val) {
+            const num = parseInt(val, 10) || 0;
+            return num.toLocaleString('id-ID');
+        }
+
+        function angkaKeTerbilang(nilai) {
+            const angka = Math.floor(Math.abs(Number(nilai) || 0));
+            if (angka === 0) return 'NOL RUPIAH';
+
+            const satuan = ['', 'SATU', 'DUA', 'TIGA', 'EMPAT', 'LIMA', 'ENAM', 'TUJUH', 'DELAPAN', 'SEMBILAN', 'SEPULUH', 'SEBELAS'];
+
+            function sebut(n) {
+                if (n < 12) return satuan[n];
+                if (n < 20) return sebut(n - 10) + ' BELAS';
+                if (n < 100) return sebut(Math.floor(n / 10)) + ' PULUH ' + sebut(n % 10);
+                if (n < 200) return 'SERATUS ' + sebut(n - 100);
+                if (n < 1000) return sebut(Math.floor(n / 100)) + ' RATUS ' + sebut(n % 100);
+                if (n < 2000) return 'SERIBU ' + sebut(n - 1000);
+                if (n < 1000000) return sebut(Math.floor(n / 1000)) + ' RIBU ' + sebut(n % 1000);
+                if (n < 1000000000) return sebut(Math.floor(n / 1000000)) + ' JUTA ' + sebut(n % 1000000);
+                if (n < 1000000000000) return sebut(Math.floor(n / 1000000000)) + ' MILIAR ' + sebut(n % 1000000000);
+                return '';
+            }
+
+            return sebut(angka).replace(/\s+/g, ' ').trim() + ' RUPIAH';
+        }
+
+        function randomAlphaNum(len) {
+            const chars = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            let out = '';
+            for (let i = 0; i < len; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
+            return out;
+        }
+
+        // =========================================================================
+        // 4. PENGATURAN IDENTITAS LOKET & TATA LETAK KERTAS
+        // =========================================================================
+        function getLoketConfig() {
+            return {
+                bank: document.getElementById('cfg-bank').value || DEFAULT_CONFIG.bank,
+                switcher: (document.getElementById('cfg-switcher').value || DEFAULT_CONFIG.switcher).toUpperCase(),
+                printedAt: (document.getElementById('cfg-printed-at').value || DEFAULT_CONFIG.printedAt).toUpperCase(),
+                layout: document.getElementById('cfg-layout').value || 'a4-4'
+            };
+        }
+
+        function loadLoketConfig() {
+            try {
+                const raw = localStorage.getItem(STORAGE.CONFIG);
+                const cfg = raw ? { ...DEFAULT_CONFIG, ...JSON.parse(raw) } : DEFAULT_CONFIG;
+                document.getElementById('cfg-bank').value = cfg.bank;
+                document.getElementById('cfg-switcher').value = cfg.switcher;
+                document.getElementById('cfg-printed-at').value = cfg.printedAt;
+                document.getElementById('cfg-layout').value = cfg.layout;
+                applyBodyPaperClass(cfg.layout);
+            } catch (e) {
+                applyBodyPaperClass('a4-4');
+            }
+        }
+
+        function saveLoketConfig() {
+            const cfg = getLoketConfig();
+            localStorage.setItem(STORAGE.CONFIG, JSON.stringify(cfg));
+            applyBodyPaperClass(cfg.layout);
+            renderPrintSheets();
+        }
+
+        function applyBodyPaperClass(layout) {
+            document.body.classList.remove('paper-f4', 'paper-3', 'paper-continuous');
+            if (layout === 'f4-4') document.body.classList.add('paper-f4');
+            else if (layout === 'a4-3') document.body.classList.add('paper-3');
+            else if (layout === 'continuous') document.body.classList.add('paper-continuous');
+        }
+
+        function resetDefaultConfig() {
+            localStorage.removeItem(STORAGE.CONFIG);
+            loadLoketConfig();
+            renderPrintSheets();
+            showToast('Identitas loket dikembalikan sesuai contoh foto.');
+        }
+
+        // =========================================================================
+        // 5. FORM TAMBAH & EDIT STRUK LANGSUNG
+        // =========================================================================
+        function setServiceMode(mode) {
+            currentServiceMode = mode;
+            const tabPasca = document.getElementById('tab-pascabayar');
+            const tabPra = document.getElementById('tab-prabayar');
+            const grpPasca = document.getElementById('group-pascabayar');
+            const grpPra = document.getElementById('group-prabayar');
+
+            if (mode === 'pascabayar') {
+                tabPasca.className = 'py-2 px-2.5 rounded-lg text-xs font-bold bg-white text-sky-700 shadow-xs transition cursor-pointer';
+                tabPra.className = 'py-2 px-2.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                grpPasca.classList.remove('hidden');
+                grpPra.classList.add('hidden');
+            } else {
+                tabPra.className = 'py-2 px-2.5 rounded-lg text-xs font-bold bg-white text-amber-700 shadow-xs transition cursor-pointer';
+                tabPasca.className = 'py-2 px-2.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition cursor-pointer';
+                grpPra.classList.remove('hidden');
+                grpPasca.classList.add('hidden');
+            }
+            updateFormSummary();
+        }
+
+        function saveDefaultAdmin() {
+            localStorage.setItem(STORAGE.ADMIN, document.getElementById('inp-admin').value);
+        }
+
+        function updateFormSummary() {
+            const admin = parseInt(document.getElementById('inp-admin').value, 10) || 0;
+            const tagihan = parseInt(document.getElementById('inp-tagihan').value, 10) || 0;
+            const stroom = parseInt(document.getElementById('inp-stroom').value, 10) || 0;
+            const ppj = parseInt(document.getElementById('inp-ppj').value, 10) || 0;
+            const total = currentServiceMode === 'pascabayar' ? (tagihan + admin) : (stroom + ppj + admin);
+
+            document.getElementById('form-total-display').textContent = 'RP ' + formatRibuanTitik(total);
+            document.getElementById('form-terbilang-display').textContent = angkaKeTerbilang(total);
+        }
+
+        function applyTokenPreset(nominal) {
+            const ppj = Math.round(nominal * 0.025);
+            const stroom = nominal - ppj;
+            const kwh = (stroom / 1352).toFixed(1).replace('.', ',');
+            document.getElementById('inp-stroom').value = stroom;
+            document.getElementById('inp-ppj').value = ppj;
+            document.getElementById('inp-kwh').value = kwh;
+            updateFormSummary();
+        }
+
+        function formatTokenInput(el) {
+            const digits = el.value.replace(/\D/g, '').slice(0, 20);
+            const chunks = digits.match(/.{1,4}/g);
+            el.value = chunks ? chunks.join('-') : '';
+        }
+
+        function generateRandomToken() {
+            let digits = '';
+            for (let i = 0; i < 20; i++) digits += Math.floor(Math.random() * 10);
+            const el = document.getElementById('inp-token');
+            el.value = digits;
+            formatTokenInput(el);
+        }
+
+        function refreshRefAndDateCode() {
+            document.getElementById('inp-ref').value = '22002500' + randomAlphaNum(24);
+            setCurrentTimestampCode();
+        }
+
+        function setCurrentTimestampCode() {
+            const months = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const tgl = `${pad(now.getDate())}-${months[now.getMonth()]}-${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())} WIB`;
+            document.getElementById('inp-datecode').value = `${tgl}/679133001/679133EKO/${randomAlphaNum(16)}/AL`;
+        }
+
+        function resetFormToNew(silent = false) {
+            editingSlipId = null;
+            document.getElementById('form-card-title').textContent = 'Tambah Struk Baru ke Lembar';
+            document.getElementById('form-mode-dot').className = 'w-2.5 h-2.5 rounded-full bg-sky-500';
+            document.getElementById('btn-cancel-edit').classList.add('hidden');
+            document.getElementById('btn-submit-slip').className = 'flex-1 bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs py-2.5 px-3 rounded-xl shadow transition flex items-center justify-center gap-1.5 cursor-pointer';
+            document.getElementById('btn-submit-slip-text').textContent = '+ Masukkan ke Lembar Print';
+
+            document.getElementById('inp-idpel').value = '';
+            document.getElementById('inp-nama').value = '';
+            document.getElementById('inp-tarif').value = 'R1M/900 VA';
+            document.getElementById('inp-stand').value = '';
+            document.getElementById('inp-tagihan').value = '';
+            document.getElementById('inp-nometer').value = '';
+            document.getElementById('inp-stroom').value = '';
+            document.getElementById('inp-ppj').value = '';
+            document.getElementById('inp-kwh').value = '';
+            document.getElementById('inp-token').value = '';
+
+            const savedAdmin = localStorage.getItem(STORAGE.ADMIN);
+            document.getElementById('inp-admin').value = savedAdmin !== null ? savedAdmin : '4500';
+
+            const months = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
+            const now = new Date();
+            document.getElementById('inp-blth').value = months[now.getMonth()] + String(now.getFullYear()).slice(-2);
+
+            refreshRefAndDateCode();
+            updateFormSummary();
+            if (!silent) showToast('Form siap untuk input pelanggan baru.');
+        }
+
+        function startEditSlip(slipId) {
+            const slip = slipsQueue.find(s => s.id === slipId);
+            if (!slip) return;
+
+            if (isFocusSheetMode) toggleFocusSheetMode();
+
+            editingSlipId = slip.id;
+            setServiceMode(slip.mode);
+
+            document.getElementById('form-card-title').textContent = `Edit Struk: ${slip.nama}`;
+            document.getElementById('form-mode-dot').className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping';
+            document.getElementById('btn-cancel-edit').classList.remove('hidden');
+            document.getElementById('btn-submit-slip').className = 'flex-1 bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs py-2.5 px-3 rounded-xl shadow transition flex items-center justify-center gap-1.5 cursor-pointer';
+            document.getElementById('btn-submit-slip-text').textContent = 'Simpan Perubahan Struk';
+
+            document.getElementById('inp-idpel').value = slip.idpel;
+            document.getElementById('inp-nama').value = slip.nama;
+            document.getElementById('inp-tarif').value = slip.tarif;
+            document.getElementById('inp-blth').value = slip.blth;
+            document.getElementById('inp-stand').value = slip.stand;
+            document.getElementById('inp-tagihan').value = slip.tagihan;
+            document.getElementById('inp-nometer').value = slip.nometer;
+            document.getElementById('inp-stroom').value = slip.stroom;
+            document.getElementById('inp-ppj').value = slip.ppj;
+            document.getElementById('inp-kwh').value = slip.kwh;
+            document.getElementById('inp-token').value = slip.token;
+            document.getElementById('inp-admin').value = slip.admin;
+            document.getElementById('inp-ref').value = slip.ref;
+            document.getElementById('inp-datecode').value = slip.datecode;
+
+            updateFormSummary();
+            document.getElementById('inp-nama').focus();
+            showToast(`Mengedit struk ${slip.nama}. Ubah data lalu klik "Simpan Perubahan Struk".`);
+        }
+
+        function submitSlipForm() {
+            const idpel = document.getElementById('inp-idpel').value.trim();
+            const nama = document.getElementById('inp-nama').value.trim();
+            if (!idpel && !nama) {
+                showToast('Harap isi IDPEL atau Nama Pelanggan terlebih dahulu.', true);
+                return;
+            }
+
+            const admin = parseInt(document.getElementById('inp-admin').value, 10) || 0;
+            const tagihan = parseInt(document.getElementById('inp-tagihan').value, 10) || 0;
+            const stroom = parseInt(document.getElementById('inp-stroom').value, 10) || 0;
+            const ppj = parseInt(document.getElementById('inp-ppj').value, 10) || 0;
+            const totalBayar = currentServiceMode === 'pascabayar' ? (tagihan + admin) : (stroom + ppj + admin);
+
+            const payload = {
+                id: editingSlipId || ('slip-' + Date.now() + '-' + Math.floor(Math.random() * 999)),
+                mode: currentServiceMode,
+                idpel: idpel || '-',
+                nama: (nama || 'PELANGGAN').toUpperCase(),
+                tarif: (document.getElementById('inp-tarif').value.trim() || 'R1M/900 VA').toUpperCase(),
+                blth: (document.getElementById('inp-blth').value.trim() || '-').toUpperCase(),
+                stand: document.getElementById('inp-stand').value.trim() || '-',
+                tagihan,
+                nometer: document.getElementById('inp-nometer').value.trim() || '-',
+                stroom,
+                ppj,
+                kwh: document.getElementById('inp-kwh').value.trim() || '0',
+                token: document.getElementById('inp-token').value.trim() || '0000-0000-0000-0000-0000',
+                admin,
+                ref: document.getElementById('inp-ref').value.trim() || ('22002500' + randomAlphaNum(24)),
+                datecode: document.getElementById('inp-datecode').value.trim() || '-',
+                totalBayar,
+                recordedAt: new Date().toLocaleString('id-ID')
+            };
+
+            if (editingSlipId) {
+                const idx = slipsQueue.findIndex(s => s.id === editingSlipId);
+                if (idx !== -1) slipsQueue[idx] = payload;
+
+                const rIdx = recapHistory.findIndex(r => r.id === editingSlipId);
+                if (rIdx !== -1) recapHistory[rIdx] = payload;
+                else recapHistory.unshift(payload);
+
+                showToast(`Perubahan struk ${payload.nama} berhasil disimpan!`);
+            } else {
+                slipsQueue.push(payload);
+                recapHistory.unshift(payload);
+                showToast(`Struk ${payload.nama} ditambahkan ke lembar print & rekap Excel!`);
+            }
+
+            saveSlipsToStorage();
+            saveRecapToStorage();
+            renderPrintSheets();
+            resetFormToNew(true);
+        }
+
+        function removeSlipFromSheet(slipId) {
+            slipsQueue = slipsQueue.filter(s => s.id !== slipId);
+            saveSlipsToStorage();
+            if (editingSlipId === slipId) resetFormToNew(true);
+            renderPrintSheets();
+            showToast('Struk dihapus dari lembar cetak.');
+        }
+
+        function restoreDefault4Slips() {
+            slipsQueue = createInitial4Slips();
+            saveSlipsToStorage();
+            renderPrintSheets();
+            showToast('4 contoh struk siap cetak (1 halaman A4) ditampilkan kembali.');
+        }
+
+        function clearAllSlips() {
+            slipsQueue = [];
+            saveSlipsToStorage();
+            resetFormToNew(true);
+            renderPrintSheets();
+            showToast('Lembar cetak dikosongkan. Silakan tambah pelanggan baru atau import dari Excel.');
+        }
+
+        function toggleFocusSheetMode() {
+            isFocusSheetMode = !isFocusSheetMode;
+            const leftPanel = document.getElementById('left-control-panel');
+            const rightCol = document.getElementById('right-sheet-column');
+            const labelBtn = document.getElementById('text-focus-sheet');
+
+            if (isFocusSheetMode) {
+                leftPanel.classList.add('hidden');
+                rightCol.classList.remove('xl:col-span-8');
+                rightCol.classList.add('xl:col-span-12');
+                labelBtn.textContent = 'Tampilkan Form Input';
+            } else {
+                leftPanel.classList.remove('hidden');
+                rightCol.classList.remove('xl:col-span-12');
+                rightCol.classList.add('xl:col-span-8');
+                labelBtn.textContent = 'Layar Penuh Lembar Print';
+            }
+        }
+
+        // =========================================================================
+        // 6. RENDER LEMBAR KERTAS A4 / F4 DENGAN STRUK DOT-MATRIX PRESISI
+        // =========================================================================
+        function buildSingleSlipMarkup(data, cfg, globalIndex, totalCount) {
+            const title = data.mode === 'pascabayar'
+                ? 'STRUK PEMBAYARAN TAGIHAN LISTRIK'
+                : 'STRUK PEMBAYARAN LISTRIK PRABAYAR';
+
+            const labelNominal = data.mode === 'pascabayar' ? 'RP TAG PLN' : 'RP STROOM';
+            const valNominal = data.mode === 'pascabayar'
+                ? formatRibuanTitik(data.tagihan)
+                : formatRibuanTitik(data.stroom);
+
+            const rightCol = data.mode === 'pascabayar'
+                ? `
+                    <div class="flex">
+                        <span class="w-[96px] shrink-0">BL/TH</span>
+                        <span class="mr-2">:</span>
+                        <span class="uppercase">${data.blth}</span>
+                    </div>
+                    <div class="flex">
+                        <span class="w-[96px] shrink-0">STAND METER</span>
+                        <span class="mr-2">:</span>
+                        <span>${data.stand}</span>
+                    </div>
+                `
+                : `
+                    <div class="flex">
+                        <span class="w-[96px] shrink-0">NO METER</span>
+                        <span class="mr-2">:</span>
+                        <span>${data.nometer}</span>
+                    </div>
+                    <div class="flex">
+                        <span class="w-[96px] shrink-0">PPJ</span>
+                        <span class="mr-2">:</span>
+                        <span>RP ${formatRibuanTitik(data.ppj)}</span>
+                    </div>
+                    <div class="flex">
+                        <span class="w-[96px] shrink-0">JML KWH</span>
+                        <span class="mr-2">:</span>
+                        <span>${data.kwh}</span>
+                    </div>
+                `;
+
+            const tokenRow = data.mode === 'prabayar'
+                ? `
+                    <div class="col-span-5">
+                        <div class="flex">
+                            <span class="w-[96px] shrink-0">TOKEN</span>
+                            <span class="mr-2">:</span>
+                            <span class="font-bold tracking-wider">${data.token}</span>
+                        </div>
+                    </div>
+                `
+                : '';
+
+            const terbilang = angkaKeTerbilang(data.totalBayar);
+
+            return `
+                <div class="slip-block rounded-lg">
+                    <!-- Toolbar Edit / Hapus Instan per Struk (Otomatis hilang saat print) -->
+                    <div class="slip-quick-toolbar no-print">
+                        <span class="bg-slate-800/80 text-white text-[10px] font-mono px-2 py-0.5 rounded">#${globalIndex + 1}</span>
+                        <button type="button" onclick="startEditSlip('${data.id}')" class="bg-amber-400 hover:bg-amber-300 text-slate-950 text-[10px] font-bold px-2 py-0.5 rounded shadow-xs cursor-pointer">
+                            Edit
+                        </button>
+                        <button type="button" onclick="removeSlipFromSheet('${data.id}')" class="bg-rose-600 hover:bg-rose-500 text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-xs cursor-pointer">
+                            Hapus
+                        </button>
+                    </div>
+
+                    <div class="slip-content-box dotmatrix-font py-2 px-1 text-[11.2px] leading-[1.28] text-slate-950">
+                        <div class="text-[10.8px] mb-0.5">${cfg.bank}</div>
+                        <div class="slip-header-title text-center font-bold text-[13px] tracking-[0.18em] mb-1 uppercase">${title}</div>
+
+                        <div class="grid grid-cols-12 gap-x-3 items-start">
+                            <div class="col-span-7 space-y-[1px]">
+                                <div class="flex">
+                                    <span class="w-[104px] shrink-0">IDPEL</span>
+                                    <span class="mr-2">:</span>
+                                    <span>${data.idpel}</span>
+                                </div>
+                                <div class="flex">
+                                    <span class="w-[104px] shrink-0">NAMA</span>
+                                    <span class="mr-2">:</span>
+                                    <span class="uppercase truncate">${data.nama}</span>
+                                </div>
+                                <div class="flex">
+                                    <span class="w-[104px] shrink-0">TARIF/DAYA</span>
+                                    <span class="mr-2">:</span>
+                                    <span class="uppercase">${data.tarif}</span>
+                                </div>
+                                <div class="flex">
+                                    <span class="w-[104px] shrink-0">${labelNominal}</span>
+                                    <span class="mr-2">:</span>
+                                    <span class="w-[24px] shrink-0">RP</span>
+                                    <span class="w-[92px] text-right">${valNominal}</span>
+                                </div>
+                                <div class="flex">
+                                    <span class="w-[104px] shrink-0">NO REF</span>
+                                    <span class="mr-2">:</span>
+                                    <span class="break-all">${data.ref}</span>
+                                </div>
+                            </div>
+
+                            <div class="col-span-5 space-y-[1px]">
+                                ${rightCol}
+                            </div>
+                        </div>
+
+                        <div class="flex mt-[1px]">
+                            <span class="w-[104px] shrink-0"></span>
+                            <span class="mr-2 invisible">:</span>
+                            <span>PLN menyatakan struk ini sebagai bukti pembayaran yang sah.</span>
+                        </div>
+
+                        <div class="grid grid-cols-12 gap-x-3 items-start mt-[1px]">
+                            <div class="col-span-7 space-y-[1px]">
+                                <div class="flex">
+                                    <span class="w-[104px] shrink-0">ADMIN BANK</span>
+                                    <span class="mr-2">:</span>
+                                    <span class="w-[24px] shrink-0">RP</span>
+                                    <span class="w-[92px] text-right">${formatRibuanTitik(data.admin)}</span>
+                                </div>
+                                <div class="flex">
+                                    <span class="w-[104px] shrink-0">TOTAL BAYAR</span>
+                                    <span class="mr-2">:</span>
+                                    <span class="w-[24px] shrink-0">RP</span>
+                                    <span class="w-[92px] text-right font-bold">${formatRibuanTitik(data.totalBayar)}</span>
+                                </div>
+                            </div>
+                            ${tokenRow}
+                        </div>
+
+                        <div class="text-center mt-0.5 mb-1 leading-[1.2]">
+                            <div>Terima Kasih</div>
+                            <div>${cfg.switcher}</div>
+                            <div>"Informasi Hubungi Call Center 123 Atau Hub PLN Terdekat :)"</div>
+                            <div>Download PLN Mobile</div>
+                        </div>
+
+                        <div class="space-y-[1px]">
+                            <div class="flex">
+                                <span class="w-[116px] shrink-0">TERBILANG</span>
+                                <span class="mr-2">:</span>
+                                <span class="uppercase">${terbilang}</span>
+                            </div>
+                            <div class="flex">
+                                <span class="w-[116px] shrink-0">DICETAK DI</span>
+                                <span class="mr-2">:</span>
+                                <span class="uppercase">${cfg.printedAt}</span>
+                            </div>
+                            <div class="flex">
+                                <span class="w-[116px] shrink-0">TANGGAL / KODE</span>
+                                <span class="mr-2">:</span>
+                                <span>${data.datecode}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPrintSheets() {
+            const workspace = document.getElementById('print-workspace');
+            const cfg = getLoketConfig();
+            const statusLabel = document.getElementById('sheet-status-label');
+            const topPrintLabel = document.getElementById('top-print-btn-label');
+
+            if (slipsQueue.length === 0) {
+                statusLabel.textContent = 'Lembar Kertas Kosong (0 Struk)';
+                topPrintLabel.textContent = 'PRINT LEMBAR STRUK';
+                workspace.innerHTML = `
+                    <div class="max-w-[210mm] mx-auto bg-white border-2 border-dashed border-slate-300 rounded-2xl p-12 text-center space-y-3">
+                        <p class="text-sm font-bold text-slate-700">Lembar cetak masih kosong.</p>
+                        <p class="text-xs text-slate-500">Tambahkan pelanggan melalui form di sebelah kiri, paste dari Excel, atau muat ulang 4 contoh struk siap print.</p>
+                        <button type="button" onclick="restoreDefault4Slips()" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow cursor-pointer">
+                            Muat 4 Contoh Struk Siap Print (1 Lembar A4)
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            let perPage = 4;
+            if (cfg.layout === 'a4-3') perPage = 3;
+            else if (cfg.layout === 'continuous') perPage = 1;
+
+            const totalPages = Math.ceil(slipsQueue.length / perPage);
+            const paperName = cfg.layout === 'f4-4' ? 'F4' : (cfg.layout === 'continuous' ? 'Continuous Slip' : 'A4');
+
+            statusLabel.textContent = `Siap Print: ${slipsQueue.length} Struk (${totalPages} Lembar Kertas ${paperName})`;
+            topPrintLabel.textContent = `PRINT SEMUA STRUK (${totalPages} HALAMAN ${paperName})`;
+
+            // Kelompokkan struk menjadi halaman-halaman A4/F4 utuh
+            const pagesHTML = [];
+            for (let p = 0; p < totalPages; p++) {
+                const slice = slipsQueue.slice(p * perPage, (p + 1) * perPage);
+                const innerSlips = slice.map((item, localIdx) => {
+                    const globalIdx = p * perPage + localIdx;
+                    const isLastInPage = localIdx === slice.length - 1;
+                    const divider = !isLastInPage
+                        ? `<div class="cut-line-divider">✂ POTONG DI SINI (STRUK ${globalIdx + 1}/${slipsQueue.length}) ✂</div>`
+                        : '';
+                    return buildSingleSlipMarkup(item, cfg, globalIdx, slipsQueue.length) + divider;
+                }).join('');
+
+                pagesHTML.push(`
+                    <div class="a4-sheet-preview">
+                        <div class="sheet-page-badge no-print">LEMBAR ${p + 1} DARI ${totalPages} • ${slice.length} STRUK (${paperName})</div>
+                        ${innerSlips}
+                    </div>
+                `);
+            }
+
+            workspace.innerHTML = pagesHTML.join('');
+        }
+
+        // =========================================================================
+        // 7. IMPORT COPY-PASTE DARI EXCEL
+        // =========================================================================
+        function toggleBulkImportModal() {
+            document.getElementById('bulk-import-modal').classList.toggle('hidden');
+        }
+
+        function fillBulkExcelSample() {
+            document.getElementById('bulk-paste-box').value =
+`513070795342\tH.SAIFULLOH\tR1M/900 VA\tSEP26\t00019063-00019156\t138310\t4500
+513070881204\tHJ. SITI AMINAH\tR1/1300 VA\tSEP26\t00045110-00045340\t328500\t4500
+513070992311\tAHMAD FAUZI\tR1/900 VA\tSEP26\t00012040-00012195\t210400\t4500
+513070664198\tSLAMET RIYADI\tR1/900 VA\tSEP26\t00028410-00028590\t215000\t4500`;
+        }
+
+        function processBulkExcelPaste() {
+            const raw = document.getElementById('bulk-paste-box').value.trim();
+            if (!raw) {
+                showToast('Tempel data baris dari Excel terlebih dahulu.', true);
+                return;
+            }
+
+            const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            const defaultAdmin = parseInt(document.getElementById('inp-admin').value, 10) || 4500;
+            const months = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const defaultBlth = months[now.getMonth()] + String(now.getFullYear()).slice(-2);
+
+            const imported = [];
+            lines.forEach((line, idx) => {
+                const sep = line.includes('\t') ? '\t' : '|';
+                const cols = line.split(sep).map(c => c.trim());
+                if (cols.length < 2) return;
+                if (cols[0].toUpperCase() === 'IDPEL' || cols[1].toUpperCase().includes('NAMA')) return;
+
+                const idpel = cols[0] || '-';
+                const nama = (cols[1] || 'PELANGGAN').toUpperCase();
+                const tarif = (cols[2] || 'R1M/900 VA').toUpperCase();
+                const blth = (cols[3] || defaultBlth).toUpperCase();
+                const stand = cols[4] || '-';
+                const tagihan = parseInt((cols[5] || '0').replace(/\D/g, ''), 10) || 0;
+                const admin = (cols[6] !== undefined && cols[6] !== '')
+                    ? (parseInt(cols[6].replace(/\D/g, ''), 10) || 0)
+                    : defaultAdmin;
+
+                const tglStr = `${pad(now.getDate())}-${months[now.getMonth()]}-${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad((now.getSeconds() + idx) % 60)} WIB`;
+
+                imported.push({
+                    id: 'slip-' + Date.now() + '-' + idx + '-' + Math.floor(Math.random() * 999),
+                    mode: 'pascabayar',
+                    idpel,
+                    nama,
+                    tarif,
+                    blth,
+                    stand,
+                    tagihan,
+                    nometer: '-',
+                    stroom: 0,
+                    ppj: 0,
+                    kwh: '0',
+                    token: '-',
+                    admin,
+                    ref: '22002500' + randomAlphaNum(24),
+                    datecode: `${tglStr}/679133001/679133EKO/${randomAlphaNum(16)}/AL`,
+                    totalBayar: tagihan + admin,
+                    recordedAt: now.toLocaleString('id-ID')
+                });
+            });
+
+            if (imported.length === 0) {
+                showToast('Format data tidak valid. Pastikan minimal ada kolom IDPEL dan NAMA.', true);
+                return;
+            }
+
+            slipsQueue.push(...imported);
+            recapHistory.unshift(...imported);
+            saveSlipsToStorage();
+            saveRecapToStorage();
+            renderPrintSheets();
+
+            document.getElementById('bulk-paste-box').value = '';
+            toggleBulkImportModal();
+            showToast(`${imported.length} struk pelanggan masuk ke lembar siap print & rekap Excel!`);
+        }
+
+        // =========================================================================
+        // 8. REKAP KEUANGAN & EXPORT EXCEL (.XLS & .CSV) + SIMPAN OFFLINE
+        // =========================================================================
+        function openRecapModal() {
+            document.getElementById('recap-modal').classList.remove('hidden');
+            renderRecapTable();
+            lucide.createIcons();
+        }
+
+        function closeRecapModal() {
+            document.getElementById('recap-modal').classList.add('hidden');
+        }
+
+        function getFilteredRecapList() {
+            const q = (document.getElementById('recap-search')?.value || '').trim().toLowerCase();
+            if (!q) return recapHistory;
+            return recapHistory.filter(item =>
+                (item.idpel || '').toLowerCase().includes(q) ||
+                (item.nama || '').toLowerCase().includes(q) ||
+                (item.blth || '').toLowerCase().includes(q) ||
+                (item.ref || '').toLowerCase().includes(q)
+            );
+        }
+
+        function renderRecapTable() {
+            const list = getFilteredRecapList();
+            let sumPln = 0;
+            let sumAdmin = 0;
+            let sumTotal = 0;
+
+            list.forEach(item => {
+                const pokok = item.mode === 'pascabayar' ? (item.tagihan || 0) : ((item.stroom || 0) + (item.ppj || 0));
+                sumPln += pokok;
+                sumAdmin += (item.admin || 0);
+                sumTotal += (item.totalBayar || 0);
+            });
+
+            document.getElementById('stat-recap-count').textContent = `${list.length} Pelanggan`;
+            document.getElementById('stat-recap-pln').textContent = `Rp ${formatRibuanTitik(sumPln)}`;
+            document.getElementById('stat-recap-admin').textContent = `Rp ${formatRibuanTitik(sumAdmin)}`;
+            document.getElementById('stat-recap-total').textContent = `Rp ${formatRibuanTitik(sumTotal)}`;
+
+            const wrap = document.getElementById('recap-table-wrap');
+            if (list.length === 0) {
+                wrap.innerHTML = `<div class="p-8 text-center text-xs text-slate-500 border border-dashed border-slate-300 rounded-xl">Belum ada riwayat transaksi terekam.</div>`;
+                return;
+            }
+
+            const rows = list.map((item, idx) => {
+                const pokok = item.mode === 'pascabayar' ? (item.tagihan || 0) : ((item.stroom || 0) + (item.ppj || 0));
+                const info = item.mode === 'pascabayar' ? `${item.blth} | ${item.stand}` : `Token: ${item.token}`;
+                return `
+                    <tr class="border-b border-slate-100 hover:bg-slate-50 text-xs">
+                        <td class="py-2 px-2.5 text-slate-500 font-semibold">${idx + 1}</td>
+                        <td class="py-2 px-2.5 text-slate-500 whitespace-nowrap">${item.recordedAt || '-'}</td>
+                        <td class="py-2 px-2.5 font-mono text-slate-800">${item.idpel}</td>
+                        <td class="py-2 px-2.5 font-bold text-slate-900 uppercase">${item.nama}</td>
+                        <td class="py-2 px-2.5 text-slate-600">${item.tarif}</td>
+                        <td class="py-2 px-2.5 font-mono text-[11px] text-slate-600">${info}</td>
+                        <td class="py-2 px-2.5 text-right font-mono">Rp ${formatRibuanTitik(pokok)}</td>
+                        <td class="py-2 px-2.5 text-right font-mono text-amber-700">Rp ${formatRibuanTitik(item.admin)}</td>
+                        <td class="py-2 px-2.5 text-right font-mono font-bold text-emerald-700">Rp ${formatRibuanTitik(item.totalBayar)}</td>
+                        <td class="py-2 px-2.5 text-right">
+                            <button type="button" onclick="deleteRecapRow('${item.id}')" class="text-rose-600 hover:underline font-semibold cursor-pointer">Hapus</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            wrap.innerHTML = `
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-600 text-[11px] uppercase">
+                            <th class="py-2 px-2.5">No</th>
+                            <th class="py-2 px-2.5">Tanggal / Jam</th>
+                            <th class="py-2 px-2.5">IDPEL</th>
+                            <th class="py-2 px-2.5">Nama Pelanggan</th>
+                            <th class="py-2 px-2.5">Tarif/Daya</th>
+                            <th class="py-2 px-2.5">Periode / Token</th>
+                            <th class="py-2 px-2.5 text-right">Tagihan PLN</th>
+                            <th class="py-2 px-2.5 text-right">Admin Bank</th>
+                            <th class="py-2 px-2.5 text-right">Total Bayar</th>
+                            <th class="py-2 px-2.5 text-right">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rows}</tbody>
+                    <tfoot>
+                        <tr class="bg-emerald-50 font-bold text-xs border-t-2 border-emerald-200">
+                            <td colspan="6" class="py-2.5 px-2.5 text-right">GRAND TOTAL (${list.length} TRANSAKSI):</td>
+                            <td class="py-2.5 px-2.5 text-right font-mono text-sky-900">Rp ${formatRibuanTitik(sumPln)}</td>
+                            <td class="py-2.5 px-2.5 text-right font-mono text-amber-900">Rp ${formatRibuanTitik(sumAdmin)}</td>
+                            <td class="py-2.5 px-2.5 text-right font-mono text-emerald-900">Rp ${formatRibuanTitik(sumTotal)}</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            `;
+        }
+
+        function deleteRecapRow(id) {
+            recapHistory = recapHistory.filter(r => r.id !== id);
+            saveRecapToStorage();
+            renderRecapTable();
+        }
+
+        function clearRecapHistory() {
+            recapHistory = [];
+            saveRecapToStorage();
+            renderRecapTable();
+            showToast('Riwayat rekap telah dikosongkan.');
+        }
+
+        function loadRecapIntoSheet() {
+            const list = getFilteredRecapList();
+            if (list.length === 0) return;
+            slipsQueue = list.map(item => ({ ...item }));
+            saveSlipsToStorage();
+            renderPrintSheets();
+            closeRecapModal();
+            showToast(`${list.length} transaksi dari rekap ditampilkan ke lembar print!`);
+        }
+
+        function exportRecapExcelXLS() {
+            const list = getFilteredRecapList();
+            if (list.length === 0) {
+                showToast('Data rekap masih kosong.', true);
+                return;
+            }
+
+            const cfg = getLoketConfig();
+            let sumPln = 0;
+            let sumAdmin = 0;
+            let sumTotal = 0;
+
+            const bodyRows = list.map((item, idx) => {
+                const pokok = item.mode === 'pascabayar' ? (item.tagihan || 0) : ((item.stroom || 0) + (item.ppj || 0));
+                sumPln += pokok;
+                sumAdmin += (item.admin || 0);
+                sumTotal += (item.totalBayar || 0);
+
+                return `
+                    <tr>
+                        <td style="text-align:center;">${idx + 1}</td>
+                        <td>${item.recordedAt || '-'}</td>
+                        <td style="text-align:center;">${item.mode.toUpperCase()}</td>
+                        <td style="mso-number-format:'\\@';">${item.idpel}</td>
+                        <td style="mso-number-format:'\\@';">${item.mode === 'prabayar' ? item.nometer : '-'}</td>
+                        <td>${item.nama}</td>
+                        <td style="text-align:center;">${item.tarif}</td>
+                        <td style="text-align:center;">${item.mode === 'pascabayar' ? item.blth : '-'}</td>
+                        <td style="mso-number-format:'\\@';">${item.mode === 'pascabayar' ? item.stand : '-'}</td>
+                        <td style="mso-number-format:'\\@';">${item.mode === 'prabayar' ? `${item.token} (${item.kwh} kWh)` : '-'}</td>
+                        <td style="text-align:right; mso-number-format:'#,##0';">${pokok}</td>
+                        <td style="text-align:right; mso-number-format:'#,##0';">${item.admin || 0}</td>
+                        <td style="text-align:right; font-weight:bold; mso-number-format:'#,##0';">${item.totalBayar || 0}</td>
+                        <td style="mso-number-format:'\\@';">${item.ref}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const excelDoc = `
+                <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+                <head>
+                    <meta charset="UTF-8">
+                    <style>
+                        table { border-collapse: collapse; font-family: Arial, sans-serif; font-size: 10pt; }
+                        th, td { border: 1px solid #334155; padding: 6px 8px; }
+                        th { background-color: #0f172a; color: #ffffff; font-weight: bold; text-align: center; }
+                        .grand-total td { background-color: #dcfce7; font-weight: bold; border-top: 2px solid #0f172a; }
+                    </style>
+                </head>
+                <body>
+                    <table>
+                        <tr><td colspan="14" style="font-size:13pt; font-weight:bold; border:none;">REKAP LAPORAN PEMBAYARAN LISTRIK PLN</td></tr>
+                        <tr><td colspan="14" style="font-size:10pt; border:none;">Loket: ${cfg.printedAt} | Diekspor: ${new Date().toLocaleString('id-ID')}</td></tr>
+                        <tr><td colspan="14" style="border:none;"></td></tr>
+                        <thead>
+                            <tr>
+                                <th>No</th>
+                                <th>Tanggal / Jam</th>
+                                <th>Jenis</th>
+                                <th>IDPEL</th>
+                                <th>No Meter</th>
+                                <th>Nama Pelanggan</th>
+                                <th>Tarif/Daya</th>
+                                <th>BL/TH</th>
+                                <th>Stand Meter</th>
+                                <th>Token Listrik</th>
+                                <th>Tagihan / Stroom PLN (Rp)</th>
+                                <th>Admin Bank (Rp)</th>
+                                <th>Total Bayar (Rp)</th>
+                                <th>No Ref</th>
+                            </tr>
+                        </thead>
+                        <tbody>${bodyRows}</tbody>
+                        <tfoot>
+                            <tr class="grand-total">
+                                <td colspan="10" style="text-align:right;">GRAND TOTAL (${list.length} TRANSAKSI)</td>
+                                <td style="text-align:right; mso-number-format:'#,##0';">${sumPln}</td>
+                                <td style="text-align:right; mso-number-format:'#,##0';">${sumAdmin}</td>
+                                <td style="text-align:right; mso-number-format:'#,##0';">${sumTotal}</td>
+                                <td>Laba Admin: Rp ${formatRibuanTitik(sumAdmin)}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob(['\ufeff' + excelDoc], { type: 'application/vnd.ms-excel;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateTag = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `Rekap_Listrik_PLN_${dateTag}.xls`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`File Rekap_Listrik_PLN_${dateTag}.xls berhasil diunduh!`);
+        }
+
+        function exportRecapCSV() {
+            const list = getFilteredRecapList();
+            if (list.length === 0) return;
+
+            const header = ['No', 'Tanggal/Jam', 'Jenis', 'IDPEL', 'No Meter', 'Nama Pelanggan', 'Tarif/Daya', 'BL/TH', 'Stand Meter', 'Token', 'Tagihan PLN', 'Admin Bank', 'Total Bayar', 'No Ref'];
+            const rows = list.map((item, idx) => {
+                const pokok = item.mode === 'pascabayar' ? (item.tagihan || 0) : ((item.stroom || 0) + (item.ppj || 0));
+                return [
+                    idx + 1,
+                    `"${item.recordedAt || '-'}"`,
+                    item.mode.toUpperCase(),
+                    `"${item.idpel}"`,
+                    `"${item.nometer || '-'}"`,
+                    `"${item.nama}"`,
+                    `"${item.tarif}"`,
+                    `"${item.blth || '-'}"`,
+                    `"${item.stand || '-'}"`,
+                    `"${item.token || '-'}"`,
+                    pokok,
+                    item.admin || 0,
+                    item.totalBayar || 0,
+                    `"${item.ref}"`
+                ].join(';');
+            });
+
+            const csv = '\ufeff' + [header.join(';'), ...rows].join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const dateTag = new Date().toISOString().slice(0, 10);
+            a.href = url;
+            a.download = `Rekap_Listrik_PLN_${dateTag}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast(`File Rekap_Listrik_PLN_${dateTag}.csv berhasil diunduh!`);
+        }
+
+        function downloadOfflineHTML() {
+            const fullHTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([fullHTML], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'Struk_PLN_Siap_Print_dan_Rekap_Excel.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('Aplikasi HTML offline berhasil diunduh!');
+        }
+
+        function showToast(msg, isError = false) {
+            const box = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = `px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold text-white transition-all duration-300 transform translate-y-2 opacity-0 ${isError ? 'bg-rose-600' : 'bg-slate-900'}`;
+            el.textContent = msg;
+            box.appendChild(el);
+            requestAnimationFrame(() => el.classList.remove('translate-y-2', 'opacity-0'));
+            setTimeout(() => {
+                el.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => el.remove(), 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
